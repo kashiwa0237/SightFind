@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SightFind 离线图文查找演示页</title>
+  <style>
+    body {
+      max-width: 860px;
+      margin: 32px auto 120px;
+      padding: 0 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+      color: #1c1b22;
+      background: #f9f9fb;
+    }
+    h1 {
+      color: #0060df;
+      margin-bottom: 8px;
+    }
+    .tip-box {
+      background: #eef4ff;
+      border-left: 4px solid #0060df;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 18px 0 28px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e0e0e6;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 18px;
+    }
+    .card img {
+      display: block;
+      max-width: 100%;
+      border: 1px solid #d7d7db;
+      border-radius: 6px;
+      margin-top: 12px;
+    }
+    code {
+      background: #ececf0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <h1>SightFind 网页 + 图片文字联合查找演示页</h1>
+  <div class="tip-box">
+    <strong>怎么测试？</strong><br />
+    1. 按 <code>Ctrl + Shift + F</code> 或点击 Firefox 右上角的 SightFind 蓝色放大镜图标，左下角会弹出长方形搜索框。<br />
+    2. 试试输入简体 <code>系统更新</code> 或 <code>隐私保护</code>：你会看到页面里和图片里的<strong>简体（黄色/蓝虚线框）</strong>与<strong>繁体（专属紫色/紫虚线框）</strong>同时被搜出来并用不同颜色区分！<br />
+    3. 试试输入 <code>视频封面</code> 或 <code>黑底白字</code>，验证专门针对 B 站深色封面优化的“反色补识”策略！
+  </div>
+
+  <div class="card">
+    <h2>一、普通网页文字区（简繁对照原生文字）</h2>
+    <p>
+      欢迎体验 <strong>SightFind</strong>！这里同时放了简体与繁体对照词：
+      简体：<strong>系统更新</strong>、<strong>隐私保护</strong>、<strong>人工智能</strong>；
+      繁体：<strong>系統更新</strong>、<strong>隱私保護</strong>、<strong>人工智慧</strong>；
+      英文：<strong>Firefox</strong>、<strong>Offline OCR</strong>。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>二、测试图片 1（简体中文 + 英文纯图片）</h2>
+    <p>下面是一张真实 PNG 图片（你可以试着用鼠标去拖选里面的字，是选不中的）：</p>
+    <img id="img-cn-en" alt="简体中文与英文测试图片" />
+  </div>
+
+  <div class="card">
+    <h2>三、测试图片 2（繁体中文纯图片）</h2>
+    <p>无需切换语言！直接搜简体 <code>系统更新</code> 或 <code>隐私保护</code>，就能用<strong>紫色虚线框</strong>高亮下面这张繁体图片：</p>
+    <img id="img-tc" alt="繁体中文测试图片" />
+  </div>
+
+  <div class="card">
+    <h2>四、测试图片 3（模拟 B 站深色背景 + 亮色大字视频封面）</h2>
+    <p>搜索 <code>视频封面</code> 或 <code>黑底白字</code>，验证自动反色补识增强效果：</p>
+    <img id="img-dark-cover" alt="深色视频封面测试图片" />
+  </div>
+
+  <div class="card">
+    <h2>五、测试图片 4（纯英文界面截图模拟）</h2>
+    <p>可以搜索 <code>Offline</code> 或 <code>Success</code>：</p>
+    <img id="img-en" alt="英文截图测试图片" />
+  </div>
+
+  <script>
+    /**
+     * 辅助函数：在内存画布上画出一张高清白底黑字的真实 PNG 图片，并赋值给 <img> 标签
+     * 这样不需要额外附带大图片文件，打开网页就能稳定测试离线 OCR 效果
+     */
+    function renderTextImage(imgId, title, lines, accentColor) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 760;
+      canvas.height = 240;
+      const ctx = canvas.getContext("2d");
+
+      // 白色背景，保证 OCR 对比度清晰
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 顶部装饰条
+      ctx.fillStyle = accentColor;
+      ctx.fillRect(0, 0, canvas.width, 10);
+
+      // 绘制大标题
+      ctx.fillStyle = "#111111";
+      ctx.font = "bold 32px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+      ctx.fillText(title, 36, 68);
+
+      // 绘制正文多行文字
+      ctx.fillStyle = "#222222";
+      ctx.font = "26px 'Microsoft YaHei', 'PingFang SC', sans-serif";
+      lines.forEach((line, index) => {
+        ctx.fillText(line, 36, 122 + index * 46);
+      });
+
+      // 把画布转成标准 PNG 图片格式塞进 <img> 标签
+      document.getElementById(imgId).src = canvas.toDataURL("image/png");
+    }
+
+    // 生成测试图 1：简体中文 + 英文
+    renderTextImage(
+      "img-cn-en",
+      "人工智能 本地离线识别测试",
+      [
+        "SightFind 支持在 Firefox 网页中查找图片文字",
+        "所有计算都在本机完成 保护你的隐私安全",
+        "Search text inside images completely Offline"
+      ],
+      "#0060df"
+    );
+
+    // 生成测试图 2：繁体中文
+    renderTextImage(
+      "img-tc",
+      "系統更新與隱私保護說明",
+      [
+        "本瀏覽器外掛支援繁體中文圖片文字辨識",
+        "所有資料皆於本機離線處理 不會上傳伺服器",
+        "點選圖片高亮區塊即可一鍵複製文字內容"
+      ],
+      "#7542e5"
+    );
+
+    // 生成测试图 3：模拟 B 站深色渐变背景 + 亮白/亮黄大字视频封面
+    (function renderDarkCover() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 672;
+      canvas.height = 378;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 672, 378);
+      grad.addColorStop(0, "#121826");
+      grad.addColorStop(1, "#2a1b3d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 672, 378);
+      ctx.fillStyle = "#ffe066";
+      ctx.font = "bold 52px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("视频封面 实测挑战", 42, 145);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 40px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("黑底白字 也能清晰识别", 42, 230);
+      ctx.fillStyle = "#74c0fc";
+      ctx.font = "bold 30px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("Bilibili Cover OCR Test", 42, 305);
+      document.getElementById("img-dark-cover").src = canvas.toDataURL("image/png");
+    })();
+
+    // 生成测试图 4：纯英文
+    renderTextImage(
+      "img-en",
+      "Firefox Extension Status: Success",
+      [
+        "Local WebAssembly OCR Engine is Running Offline",
+        "Press Ctrl+Shift+F to search both text and images",
+        "Click any blue-bordered highlight box to copy text"
+      ],
+      "#00875a"
+    );
+  </script>
+</body>
+</html>

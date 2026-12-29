@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "SightFind - 网页与图片文字查找",
+  "short_name": "SightFind",
+  "version": "1.0.0",
+  "description": "在当前网页中同时查找普通文字与图片内的中英文/繁体中文字符，支持纯本地离线 OCR 识别与原位高亮定位。",
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sightfind@sightfind.addon",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "background": {
+    "scripts": [
+      "vendor/tesseract/tesseract.min.js",
+      "src/background.js"
+    ]
+  },
+  "action": {
+    "default_title": "打开 SightFind 查找栏 (Ctrl+Shift+F)",
+    "default_icon": {
+      "48": "icons/icon.svg",
+      "96": "icons/icon.svg"
+    }
+  },
+  "commands": {
+    "toggle-sightfind": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+F"
+      },
+      "description": "打开或关闭 SightFind 网页与图片查找栏"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/zh_convert.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "vendor/tesseract/*",
+        "vendor/tesseract/core/*",
+        "vendor/tesseract/lang/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
