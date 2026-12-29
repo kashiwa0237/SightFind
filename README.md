@@ -3,7 +3,9 @@
   <h1>SightFind</h1>
   <p><strong>让网页里的图片文字，也能像普通文字一样一键查找</strong></p>
   <p>
-    <img src="https://img.shields.io/badge/Firefox-140%2B-FF7139?style=flat-square&logo=firefox-browser&logoColor=white" alt="Firefox 140+" />
+    <a href="https://addons.mozilla.org/zh-CN/firefox/addon/sightfind-%E7%BD%91%E9%A1%B5%E4%B8%8E%E5%9B%BE%E7%89%87%E6%96%87%E5%AD%97%E6%9F%A5%E6%89%BE/">
+      <img src="https://img.shields.io/badge/Firefox%20Add--ons-Install%20Now-FF7139?style=flat-square&logo=firefox-browser&logoColor=white" alt="Install on Firefox Add-ons" />
+    </a>
     <img src="https://img.shields.io/badge/Manifest-V3-0060DF?style=flat-square" alt="Manifest V3" />
     <img src="https://img.shields.io/badge/OCR-100%25%20Offline-00875A?style=flat-square" alt="100% Offline" />
     <img src="https://img.shields.io/badge/License-MIT-7C3AED?style=flat-square" alt="MIT License" />
@@ -27,7 +29,7 @@
 
 ### 快速使用
 
-- **商店安装**：在 Firefox Add-ons 商店搜索 **SightFind** 直接安装。
+- **商店安装（推荐）**：前往 [Firefox Add-ons 官方商店页面](https://addons.mozilla.org/zh-CN/firefox/addon/sightfind-%E7%BD%91%E9%A1%B5%E4%B8%8E%E5%9B%BE%E7%89%87%E6%96%87%E5%AD%97%E6%9F%A5%E6%89%BE/) 一键添加至 Firefox（支持 Firefox 140+）。
 - **本地加载**：在 Firefox 打开 `about:debugging#/runtime/this-firefox` → 点击「临时载入附加组件」→ 选择本项目根目录的 `manifest.json`。
 - **呼出查找**：在任意普通网页点击工具栏 **SightFind** 图标，或按快捷键 **`Ctrl + Shift + F`**。
 
